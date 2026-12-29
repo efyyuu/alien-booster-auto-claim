@@ -172,7 +172,7 @@ internal object RunHistory {
                 "CONTINUOUS_FOREGROUND", "CONTINUOUS_FOREGROUN" -> "主屏持续观看"
                 else -> rawMode
             }
-            val reason = clean(row.optString("reason"), 100)
+            val reason = clean(row.optString("reason"), 150)
             val details = if (local) reason else describeStats(reason, row.optJSONObject("stats"))
             return RunRecord(id, started, end, elapsed, clean(mode, 20), details, gained, local)
         } catch (error: JSONException) {

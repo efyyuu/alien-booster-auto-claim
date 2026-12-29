@@ -50,7 +50,7 @@ public final class DualDaemon {
     private static final int PORT = 34783;
     // The supervisor distinguishes an acknowledged restart from a crash.
     private static final int RESTART_EXIT = 75;
-    private static final String STATUS_PROTOCOL = "[0.15.1] ";
+    private static final String STATUS_PROTOCOL = "[0.15.1-oppo.1] ";
     private static final String TARGET = "com.etalien.booster";
     private static final String[] STORES = {"com.hihonor.appmarket", "com.android.vending", "com.hihonor.gamecenter"};
     private static final Pattern INSTALL_PRIVILEGE = Pattern.compile(
@@ -754,6 +754,7 @@ public final class DualDaemon {
     private static void runBackground(Lease lease, PhoneBatch.Control control, List<Integer> profiles) throws Exception {
         List<Integer> active = new ArrayList<>(profiles);
         Map<Integer, Integer> interruptedAt = new TreeMap<>();
+        Map<Integer, Integer> adInterruptedAt = new TreeMap<>();
         int lastTotal = -1;
         int noProgress = 0;
         int rotate = 0;
@@ -761,7 +762,7 @@ public final class DualDaemon {
             try (Screen screen = new Screen()) {
                 PhoneBatch.runProfiles(screen.id(), control, active, rotate, false);
                 if (active.size() != profiles.size()) {
-                    throw new PhoneBatch.Incomplete("其他账号已核对，分身反复跳转荣耀账号页面，稍后可继续");
+                    throw new PhoneBatch.Incomplete("其他账号已核对，反复外跳的账号本轮暂缓");
                 }
                 return;
             } catch (PhoneBatch.Outside | PhoneBatch.Transient interruption) {
@@ -771,7 +772,7 @@ public final class DualDaemon {
                 if (interruption instanceof PhoneBatch.Outside) {
                     PhoneBatch.Outside outside = (PhoneBatch.Outside) interruption;
                     System.out.println("DUAL_DIAG VIRTUAL_OUTSIDE u" + outside.user + " " +
-                        outside.packageName + "/" + outside.activity);
+                        outside.packageName + "/" + outside.activity + " adUser=" + outside.adUser);
                     if (lease.noInstallGuard && isHonorAccountPage(outside, active)) {
                         cause = "分身跳转荣耀账号页面";
                         int count = progress.getOrDefault(outside.user, -1);
@@ -785,9 +786,22 @@ public final class DualDaemon {
                             next = (index + 1) % active.size();
                         }
                     } else if (!canRecoverFrom(outside, active, lease.noInstallGuard)) {
-                        throw new IOException(lease.noInstallGuard
+                        throw new IOException((lease.noInstallGuard
                             ? "广告跳到无法核实的系统窗口，已暂停"
-                            : "广告跳到系统窗口或有安装权限的应用，已暂停");
+                            : "广告跳到系统窗口或有安装权限的应用，已暂停")
+                            + " u" + outside.user + " " + outside.packageName + "/" + outside.activity);
+                    } else if (active.contains(outside.adUser)) {
+                        // Only isolate recoverable exits. A clone may have opened an owner-side app.
+                        int source = outside.adUser;
+                        int index = active.indexOf(source);
+                        int count = progress.getOrDefault(source, -1);
+                        Integer previous = adInterruptedAt.put(source, count);
+                        next = (index + 1) % active.size();
+                        if (count >= 0 && previous != null && previous == count && active.size() > 1) {
+                            active.remove(index);
+                            next = index % active.size();
+                            cause = "账号 " + source + " 重复外跳，本轮暂缓";
+                        }
                     }
                 }
                 lease.check(true);
@@ -830,11 +844,15 @@ public final class DualDaemon {
         // Closing this chooser with its owning display does not select any external destination.
         boolean honorChooser = "com.hihonor.android.internal.app".equals(pkg) &&
             (".HwResolverActivity".equals(outside.activity) || (pkg + ".HwResolverActivity").equals(outside.activity));
-        if (!honorChooser) {
+        boolean quickGame = !noInstallGuard && isQuickGame(outside)
+            && hasPackage(shell(5, "pm", "list", "packages", "-s", "--user", userId, pkg), pkg);
+        if (!honorChooser && !quickGame) {
             String packages = shell(5, "pm", "list", "packages", "-3", "--user", userId, pkg);
             if (!Arrays.asList(packages.split("\\r?\\n")).contains("package:" + pkg)) return false;
         }
         String metadata = shell(8, "dumpsys", "package", pkg);
+        if (quickGame && !Pattern.compile("(?m)^\\s*codePath=/product/app/Instant\\s*$").matcher(metadata).find())
+            return false;
         if (!metadata.contains("Package [" + pkg + "]") ||
                 (!noInstallGuard && INSTALL_PRIVILEGE.matcher(metadata).find())) return false;
         if (honorChooser && !metadata.contains("codePath=/system/app/HnResolver")) return false;
@@ -844,6 +862,12 @@ public final class DualDaemon {
         if (explicit.find()) return explicit.group(1).matches("ignore|deny|default");
         return appOps.contains("No operations.") && Pattern.compile("(?m)^Default mode:[ \\t]*default\\b")
             .matcher(appOps).find();
+    }
+
+    static boolean isQuickGame(PhoneBatch.Outside outside) {
+        String entry = "com.nearme.instant.quickgame.GameActivity$GameLauncher";
+        return outside.user == 0 && "com.nearme.instant.platform".equals(outside.packageName)
+            && ((entry + "2").equals(outside.activity) || (entry + "3").equals(outside.activity));
     }
 
     // Only these system quick-app entry points were observed on the owned virtual display.
@@ -887,6 +911,10 @@ public final class DualDaemon {
 
     private static final class InstallChangedBeforeAd extends IOException {
         InstallChangedBeforeAd(String detail) { super(detail); }
+    }
+
+    static boolean explicitDenial(String output) {
+        return output.trim().matches("REQUEST_INSTALL_PACKAGES:[ \\t]+(?:ignore|deny)(?:;[^\\r\\n]*)?");
     }
 
     private static final class Lease {
@@ -1010,8 +1038,11 @@ public final class DualDaemon {
             for (int profile : profiles) {
                 String op = shell(5, "cmd", "appops", "get", "--user", Integer.toString(profile), TARGET,
                                   "REQUEST_INSTALL_PACKAGES");
-                if (!Pattern.compile("REQUEST_INSTALL_PACKAGES:\\s*(ignore|deny)\\b").matcher(op).find()) {
-                    throw new IOException("外星仔安装权限状态发生变化，已暂停");
+                if (!explicitDenial(op)) {
+                    String state = op.trim().replace("\r", "").equals("No operations.\nDefault mode: default")
+                        ? "default，未明确拒绝" : "未确认拒绝";
+                    throw new IOException("用户 " + profile + " 外星仔安装权限 " + state
+                        + "，请核对「安装未知应用」后重试");
                 }
             }
         }

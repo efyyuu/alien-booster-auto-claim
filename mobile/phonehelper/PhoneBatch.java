@@ -42,6 +42,7 @@ final class PhoneBatch {
         final String packageName;
         final String activity;
         final int user;
+        int adUser = -1;
 
         Outside(String packageName, String activity, int user) {
             super("虚拟屏切到外部窗口（" + packageName + "），未点击该窗口");
@@ -380,12 +381,22 @@ final class PhoneBatch {
     }
 
     private void watch(int user, String label) throws Exception {
+        boolean observedDialog = false;
         long tappedAt = now();
         long openedAt = -1;
         long homeSince = -1;
         long emptySince = -1;
         while (true) {
-            Focus window = guard(user, true);
+            Focus window;
+            try {
+                window = guard(user, true);
+            } catch (Outside outside) {
+                outside.adUser = user;
+                if (observedDialog || displayId == 0 || !isStartDialog(outside, user)) throw outside;
+                observedDialog = true;
+                System.out.println("DUAL_DIAG OBSERVE_START_DIALOG u" + user);
+                window = awaitDialogReturn(user, outside);
+            }
             long current = now();
             if (window == null) {
                 if (emptySince < 0) emptySince = current;
@@ -411,6 +422,36 @@ final class PhoneBatch {
             }
             Thread.sleep(1_200);
         }
+    }
+
+    static boolean isStartDialog(Outside w, int user) {
+        return user >= 0 && w.user == user && "com.oplus.securitypermission".equals(w.packageName)
+            && "com.oplusos.securitypermission.permission.ui.AppStartConfirmDialogActivity".equals(w.activity);
+    }
+
+    // Observation only. A persistent dialog, missing focus or changed identity must not authorize a tap.
+    private Focus awaitDialogReturn(int user, Outside original) throws Exception {
+        long deadline = now() + 4000;
+        int stable = 0;
+        while (now() < deadline) {
+            Thread.sleep(400);
+            try {
+                Focus current = guard(user, true);
+                if (current == null) throw original;
+                if (++stable == 2) {
+                    control.confirmAdProtection();
+                    System.out.println("DUAL_DIAG START_DIALOG_RETURN u" + user);
+                    return current;
+                }
+            } catch (Outside other) {
+                other.adUser = user;
+                if (other == original || !isStartDialog(other, user)) throw other;
+                stable = 0;
+            } catch (Transient lost) {
+                throw original;
+            }
+        }
+        throw original;
     }
 
     private Map<Integer, Focus> readFocus() throws Exception {

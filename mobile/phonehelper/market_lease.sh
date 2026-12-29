@@ -60,7 +60,10 @@ no_install_sessions() {
 
 direct_install_denied() {
   ops=$(timeout 8 cmd appops get --user "$1" "$TARGET" REQUEST_INSTALL_PACKAGES 2>/dev/null) || return 1
-  printf '%s\n' "$ops" | grep -qE '^REQUEST_INSTALL_PACKAGES:[[:space:]]+(ignore|deny)([;[:space:]]|$)'
+  printf '%s\n' "$ops" | awk '
+    NR == 1 && /^REQUEST_INSTALL_PACKAGES:[[:blank:]]+(ignore|deny)(;.*)?$/ { denied=1 }
+    END { exit !(NR == 1 && denied) }
+  '
 }
 
 # A journal is written before each change. Only an installed, previously

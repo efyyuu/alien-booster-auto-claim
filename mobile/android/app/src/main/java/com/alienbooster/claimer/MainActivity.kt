@@ -273,7 +273,7 @@ class MainActivity : Activity() {
         checks.addView(deviceCheck, LinearLayout.LayoutParams(0, dp(46), 1f))
         copyReport = button("复制检测结果", inactive, ink).apply {
             setOnClickListener {
-                val report = "外星仔领时长 0.15.1\n" + deviceSummary.text + "\n" + checkResult.text
+                val report = "外星仔领时长 0.15.1-oppo.1\n" + deviceSummary.text + "\n" + checkResult.text
                 getSystemService(ClipboardManager::class.java)
                     .setPrimaryClip(ClipData.newPlainText("设备适配", report))
                 toast("已复制设备和兼容性信息")
@@ -313,7 +313,7 @@ class MainActivity : Activity() {
         protection.addView(toggle("关闭下载安装保护", RunPrefs.installGuardDisabled(this)) { disabled ->
             RunPrefs.setInstallGuardDisabled(this, disabled)
         }, row(height = 48))
-        protection.addView(label("从下次领取生效。关闭保护后，商店保持可用，广告可能自行下载或安装应用。", 13, muted))
+        protection.addView(label("从下次领取生效，运行中的任务保持启动时的保护状态。关闭保护后，商店保持可用，广告可能自行下载或安装应用。", 13, muted))
         body.addView(protection, row(top = 12))
         val timer = card()
         timer.addView(label("每日定时", 14, accent, true))

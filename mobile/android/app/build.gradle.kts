@@ -10,7 +10,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 62
-        versionName = "0.15.1"
+        versionName = "0.15.1-oppo.1"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
