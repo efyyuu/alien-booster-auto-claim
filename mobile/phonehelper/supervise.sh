@@ -2,7 +2,7 @@
 # Restart the dashboard listener after a crash or app-requested restart. Jobs are started by the app.
 set -u
 umask 077
-d=/data/local/tmp/codex-dual
+d=/data/local/tmp/codex-dual-oppo
 cd "$d" || exit 1
 [ "$#" -eq 1 ] || exit 1
 gen="$1"
@@ -16,7 +16,7 @@ while [ "$(cat generation 2>/dev/null)" = "$gen" ]; do
     start=$(cut -d . -f 1 /proc/uptime)
     if [ -s daemon.log ]; then mv -f daemon.log daemon.previous.log; fi
     CODEX_DUAL_SUPERVISOR_PID="$$" CODEX_DUAL_GENERATION="$gen" \
-      CLASSPATH="$d/dual-helper.jar" app_process / DualDaemon 9>&- </dev/null >daemon.log 2>&1 &
+      CLASSPATH="$d/dual-helper.jar" app_process / OppoDualDaemon 9>&- </dev/null >daemon.log 2>&1 &
     child=$!
     exec 9>&-
     wait "$child"

@@ -1,10 +1,10 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import com.alienbooster.claimer.adb.LocalWirelessAdb
+import com.alienbooster.claimer.oppo.adb.LocalWirelessAdb
 import com.wangzan101.mika.core.adb.AdbConnection
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -15,7 +15,7 @@ import java.util.UUID
 import java.util.concurrent.Executors
 
 internal object PhoneHelperBootstrap {
-    private const val ROOT = "/data/local/tmp/codex-dual"
+    private const val ROOT = "/data/local/tmp/codex-dual-oppo"
     private val files = listOf("dual-helper.jar", "market_lease.sh", "supervise.sh", "bootstrap.sh")
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())

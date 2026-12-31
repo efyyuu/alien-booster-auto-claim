@@ -1,4 +1,4 @@
-package com.alienbooster.claimer.adb
+package com.alienbooster.claimer.oppo.adb
 
 import android.annotation.TargetApi
 import android.content.Context

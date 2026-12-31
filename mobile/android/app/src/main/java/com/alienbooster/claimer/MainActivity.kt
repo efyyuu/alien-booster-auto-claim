@@ -1,4 +1,4 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 import android.Manifest
 import android.app.Activity
@@ -29,7 +29,7 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import com.alienbooster.claimer.adb.LocalAdbConnectionException
+import com.alienbooster.claimer.oppo.adb.LocalAdbConnectionException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -147,7 +147,8 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
             setPadding(dp(18), dp(12), dp(18), 0)
         }
-        shell.addView(label("外星仔领时长", 24, ink, true), row(bottom = 12))
+        shell.addView(label("外星仔领时长 · OPPO 测试版", 22, ink, true), row(bottom = 4))
+        shell.addView(label("请先暂停原版及其定时任务，避免两个助手同时操作。", 13, muted), row(bottom = 12))
         val nav = strip()
         Tab.values().forEach { item ->
             tabs[item] = chip(nav, item.label) { selectTab(item) }
@@ -273,7 +274,7 @@ class MainActivity : Activity() {
         checks.addView(deviceCheck, LinearLayout.LayoutParams(0, dp(46), 1f))
         copyReport = button("复制检测结果", inactive, ink).apply {
             setOnClickListener {
-                val report = "外星仔领时长 0.15.1-oppo.1\n" + deviceSummary.text + "\n" + checkResult.text
+                val report = "外星仔领时长 0.15.1-oppo.2\n" + deviceSummary.text + "\n" + checkResult.text
                 getSystemService(ClipboardManager::class.java)
                     .setPrimaryClip(ClipData.newPlainText("设备适配", report))
                 toast("已复制设备和兼容性信息")

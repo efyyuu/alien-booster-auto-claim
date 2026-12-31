@@ -1,4 +1,4 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 import java.io.IOException
 

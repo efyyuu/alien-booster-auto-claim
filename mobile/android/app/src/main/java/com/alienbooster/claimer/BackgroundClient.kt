@@ -1,4 +1,4 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 import android.content.Context
 import android.os.Handler
@@ -290,8 +290,8 @@ internal class BackgroundClient(context: Context) {
     }
 
     companion object {
-        private const val PORT = 34783
-        private const val STATUS_PROTOCOL = "[0.15.1-oppo.1] "
+        private const val PORT = 34784
+        private const val STATUS_PROTOCOL = "[0.15.1-oppo.2] "
         private const val HEX = "0123456789abcdef"
         private val random = SecureRandom()
         private val tokenLock = Any()

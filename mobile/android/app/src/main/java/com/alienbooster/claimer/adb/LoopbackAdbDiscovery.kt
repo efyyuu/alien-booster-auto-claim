@@ -1,4 +1,4 @@
-package com.alienbooster.claimer.adb
+package com.alienbooster.claimer.oppo.adb
 
 import com.wangzan101.mika.core.adb.AdbMessage
 import java.io.File

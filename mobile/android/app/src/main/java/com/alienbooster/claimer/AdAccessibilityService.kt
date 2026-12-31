@@ -1,4 +1,4 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription

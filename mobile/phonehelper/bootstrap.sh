@@ -12,7 +12,7 @@ case "$id" in ''|*[!0-9a-f]*) exit 2;; esac
 for tool in app_process setsid toybox stat ps awk; do
   command -v "$tool" >/dev/null 2>&1 || { echo FAIL_UNSUPPORTED; exit 1; }
 done
-d=/data/local/tmp/codex-dual
+d=/data/local/tmp/codex-dual-oppo
 stage="$d/mobile-$id"
 [ -d "$d" ] && [ ! -L "$d" ] && [ "$(stat -c '%a %u' "$d")" = '700 2000' ] || exit 2
 [ -d "$stage" ] && [ ! -L "$stage" ] && [ "$(stat -c '%a %u' "$stage")" = '700 2000' ] || exit 2
@@ -28,7 +28,7 @@ helper_pids() (
   ps -A -o USER,PID,ARGS | awk -v self="$$" '
     ($1 == "shell" || $1 == "2000") && $2 == self && NF >= 3 {found=1}
     ($1 == "shell" || $1 == "2000") && $2 ~ /^[0-9]+$/ &&
-    $3 ~ /(^|\/)app_process(32|64)?$/ && $4 == "/" && $5 == "DualDaemon" && NF == 5 {print $2}
+    $3 ~ /(^|\/)app_process(32|64)?$/ && $4 == "/" && $5 == "OppoDualDaemon" && NF == 5 {print $2}
     END {exit !found}'
 )
 alive() {
@@ -36,7 +36,7 @@ alive() {
   [ -n "$current" ]
 }
 
-run-as com.alienbooster.claimer cat files/dual.token >"$stage/token" 2>/dev/null || {
+run-as com.alienbooster.claimer.oppo cat files/dual.token >"$stage/token" 2>/dev/null || {
   echo FAIL_APP_AUTH
   exit 1
 }

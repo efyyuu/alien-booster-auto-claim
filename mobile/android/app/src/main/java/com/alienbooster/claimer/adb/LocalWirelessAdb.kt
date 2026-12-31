@@ -1,4 +1,4 @@
-package com.alienbooster.claimer.adb
+package com.alienbooster.claimer.oppo.adb
 
 import android.content.Context
 import android.net.nsd.NsdManager
@@ -20,7 +20,7 @@ internal class LocalAdbConnectionException(message: String) : IOException(messag
 
 internal object LocalWirelessAdb {
     private const val HOST = "127.0.0.1"
-    private const val HELPER_PORT = 34783
+    private const val HELPER_PORT = 34784
     private fun prefs(context: Context) = context.getSharedPreferences("phone_pairing", Context.MODE_PRIVATE)
 
     fun isPaired(context: Context) = prefs(context).getBoolean("paired", false)

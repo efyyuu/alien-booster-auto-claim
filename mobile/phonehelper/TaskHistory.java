@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 /** History for completed work intervals. Waiting for the next quota is not an interval. */
 final class TaskHistory {
-    private static final Path FILE = Paths.get("/data/local/tmp/codex-dual/task-history.json");
+    private static final Path FILE = Paths.get("/data/local/tmp/codex-dual-oppo/task-history.json");
     private static final int MAX_RECORDS = 100;
     private static final int MAX_BYTES = 90 * 1024;
     private static final Pattern DELETE = Pattern.compile(

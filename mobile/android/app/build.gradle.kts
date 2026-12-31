@@ -3,14 +3,15 @@ plugins {
     kotlin("android")
 }
 android {
-    namespace = "com.alienbooster.claimer"
+    namespace = "com.alienbooster.claimer.oppo"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
     defaultConfig {
-        applicationId = "com.alienbooster.claimer"
+        applicationId = "com.alienbooster.claimer.oppo"
         minSdk = 26
         targetSdk = 34
-        versionCode = 62
-        versionName = "0.15.1-oppo.1"
+        versionCode = 63
+        versionName = "0.15.1-oppo.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

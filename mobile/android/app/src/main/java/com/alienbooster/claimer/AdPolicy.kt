@@ -1,4 +1,4 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 /** Decisions shared by the accessibility loop and its focused unit tests. */
 object AdPolicy {

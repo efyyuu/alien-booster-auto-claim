@@ -86,7 +86,7 @@ final class PhoneBatch {
 
     private static final String TARGET = "com.etalien.booster";
     private static final String HOME = ".ui.MainActivity";
-    private static final String CONTROLLER = "com.alienbooster.claimer";
+    private static final String CONTROLLER = "com.alienbooster.claimer.oppo";
     private static final String LAUNCHER = "com.hihonor.android.launcher";
     private static final List<String> STAGE_TITLES = Arrays.asList("阶段一", "阶段二", "加油包");
     private static final int[] TOTALS = {9, 3, 9};

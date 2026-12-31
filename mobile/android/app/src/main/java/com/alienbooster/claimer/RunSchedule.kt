@@ -1,4 +1,4 @@
-package com.alienbooster.claimer
+package com.alienbooster.claimer.oppo
 
 import android.app.AlarmManager
 import android.app.KeyguardManager
@@ -23,7 +23,7 @@ import kotlin.math.max
 
 /** One daily alarm using the selected mode and the device's local timezone. */
 internal object RunSchedule {
-    internal const val ACTION = "com.alienbooster.claimer.DAILY_ALARM"
+    internal const val ACTION = "com.alienbooster.claimer.oppo.DAILY_ALARM"
     private const val RETRY_MS = 15 * 60_000L
     private enum class Dispatch { MANUAL, SCHEDULED }
     private val pendingDispatch = AtomicReference<Dispatch?>(null)

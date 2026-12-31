@@ -3,7 +3,7 @@
 umask 077
 LC_ALL=C
 export LC_ALL
-ROOT=/data/local/tmp/codex-dual
+ROOT=/data/local/tmp/codex-dual-oppo
 TARGET=com.etalien.booster
 MARKETS="com.hihonor.appmarket com.android.vending com.hihonor.gamecenter"
 MARKET_RE='com[.]hihonor[.]appmarket/|com[.]android[.]vending/|com[.]hihonor[.]gamecenter/'
@@ -163,7 +163,7 @@ finish() {
     write_error '无法写入市场恢复标记。'
     exit 1
   fi
-  # DualDaemon.close() still needs the restoration receipt. Keep failed
+  # OppoDualDaemon.close() still needs the restoration receipt. Keep failed
   # sessions intact for diagnosis, and remove only this completed lease.
   if [ "$result" = 0 ] && [ -f "$BASE.market-stop" ]; then
     rm -f "$BASE.lease" "$BASE.market-stop" "$BASE.market-log"

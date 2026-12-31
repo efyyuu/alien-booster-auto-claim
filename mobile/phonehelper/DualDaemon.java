@@ -45,12 +45,12 @@ import javax.crypto.spec.SecretKeySpec;
 
 /** Local shell worker for reward tasks. The socket accepts only typed dashboard commands. */
 public final class DualDaemon {
-    private static final File DIRECTORY = new File("/data/local/tmp/codex-dual");
+    private static final File DIRECTORY = new File("/data/local/tmp/codex-dual-oppo");
     private static final String MARKET = new File(DIRECTORY, "market_lease.sh").getPath();
-    private static final int PORT = 34783;
+    private static final int PORT = 34784;
     // The supervisor distinguishes an acknowledged restart from a crash.
     private static final int RESTART_EXIT = 75;
-    private static final String STATUS_PROTOCOL = "[0.15.1-oppo.1] ";
+    private static final String STATUS_PROTOCOL = "[0.15.1-oppo.2] ";
     private static final String TARGET = "com.etalien.booster";
     private static final String[] STORES = {"com.hihonor.appmarket", "com.android.vending", "com.hihonor.gamecenter"};
     private static final Pattern INSTALL_PRIVILEGE = Pattern.compile(
@@ -591,8 +591,8 @@ public final class DualDaemon {
         Matcher focus = MAIN_FOCUS.matcher(main);
         if (!focus.find()) return false;
         int user = Integer.parseInt(focus.group(1));
-        return ("com.alienbooster.claimer".equals(focus.group(2)) && user == 0 &&
-                focus.group(3).matches("(?:com\\.alienbooster\\.claimer)?\\.MainActivity")) ||
+        return ("com.alienbooster.claimer.oppo".equals(focus.group(2)) && user == 0 &&
+                focus.group(3).matches("(?:com\\.alienbooster\\.claimer\\.oppo)?\\.MainActivity")) ||
             (TARGET.equals(focus.group(2)) && profiles.contains(user) &&
                 focus.group(3).matches("(?:com\\.etalien\\.booster)?\\.ui\\.MainActivity"));
     }
@@ -1202,7 +1202,7 @@ public final class DualDaemon {
                         // Drain the off-screen surface. No main-screen capture or persistent recording.
                     } catch (IllegalStateException ignored) {}
                 }, new Handler(thread.getLooper()));
-                screen = displays.createVirtualDisplay("alien-dual-task", 720, 1600, 320,
+                screen = displays.createVirtualDisplay("alien-dual-oppo-task", 720, 1600, 320,
                                                        reader.getSurface(), 0x17dc9);
                 if (screen == null || id() <= 0) throw new IOException("系统未创建独立虚拟屏");
             } catch (RuntimeException | IOException | LinkageError error) {
